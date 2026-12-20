@@ -3,6 +3,7 @@
 Fine-tuning the base `SmolLM2-135M` model on SmolTalk everyday conversations with LoRA, using Hugging Face TRL and PEFT. I also tested whether training the embedding layer helps.
 
 ## Results
+![Loss curve](loss.png)
 
 Test split: 450 user-assistant pairs, never used for training or checkpoint selection.
 
