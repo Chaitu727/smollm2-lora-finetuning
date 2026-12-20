@@ -1,0 +1,8 @@
+transformers
+datasets
+peft
+trl
+accelerate
+matplotlib
+numpy
+jupyter
