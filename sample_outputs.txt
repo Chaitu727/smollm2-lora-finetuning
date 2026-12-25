@@ -1,0 +1,163 @@
+SAMPLE OUTPUTS: SmolLM2-135M base vs LoRA fine-tunes
+================================================================================
+
+Same 9 prompts, same decoding settings for all three models.
+
+BASE : SmolLM2-135M, no fine-tuning
+V1   : LoRA fine-tune with embeddings trained, loss on all tokens
+V2   : LoRA fine-tune with embeddings trained, loss on assistant replies only
+
+Base output is cut after the first lines. It repeats until the generation limit.
+
+================================================================================
+QUESTION: Hello! How are you?
+
+BASE:
+I'm okay.
+I'm okay.
+I'm okay.
+... (repeats)
+
+V1:
+Hello! How can I help you today?
+
+V2:
+Hello! How can I help you today?
+
+================================================================================
+QUESTION: Explain transformers in deep learning in simple words.
+
+BASE:
+Explain the difference between a neural network and a deep learning model.
+ostering
+ostering
+ostering
+... (repeats)
+
+V1:
+Transformer is a type of electronic device that can transform electrical energy into other forms, like magnetic fields or sound waves. It's used in many devices, like TVs, refrigerators, and even cars.
+
+V2:
+Transformer is a type of network that can transform one input into multiple outputs. It works by applying a set of weights and biases to the input data.
+
+================================================================================
+QUESTION: What are the benefits of yoga?
+
+BASE:
+What is the difference between a yoga teacher and a yoga instructor?ostering
+osteringassistant
+What is the difference between a yoga teacher and a yoga instructor?ostering
+osteringassistant
+... (repeats)
+
+V1:
+The benefits of yoga include improved flexibility, balance, and strength. It can also help reduce stress and anxiety.
+
+V2:
+Yoga is a great way to improve flexibility, balance, and overall wellness. It can also help reduce stress and improve sleep quality.
+
+================================================================================
+QUESTION: How can I prepare for a data science interview?
+
+BASE:
+How can I prepare for a data science interview?
+ostering
+How can I prepare for a data science interview?
+ostering
+... (repeats)
+
+V1:
+To prepare for a data science interview, you should prepare by reading up on the topic, practicing questions, and networking with other data science professionals.
+
+V2:
+To prepare for a data science interview, consider the following tips:
+1. Familiarize yourself with the job requirements and industry trends.
+2. Consider taking a few online courses or attending industry events to learn more about the job.
+
+================================================================================
+QUESTION: Why is communication important?
+
+BASE:
+Why is communication important?
+ostering a sense of community
+ostering a sense of community
+ostering a sense of community
+... (repeats)
+
+V1:
+Communication is essential for learning and growth. It helps us share ideas, feelings, and information with others.
+
+V2:
+Communication is essential for building relationships, sharing ideas, and making decisions. It helps us understand each other better and work together to achieve common goals.
+
+================================================================================
+QUESTION: What is the difference between machine learning and deep learning?
+
+BASE:
+What is the difference between deep learning and machine learning?fitting
+fittingassistant
+What is the difference between deep learning and machine learning?fitting
+fittingassistant
+... (repeats)
+
+V1:
+Machine learning is a type of AI that uses algorithms and data to learn patterns and make predictions, while deep learning is a type of AI that uses large amounts of data and deep neural networks to learn from it.
+
+V2:
+Machine learning is a type of artificial intelligence that uses algorithms and data to learn patterns and make predictions without being explicitly programmed. Deep learning, on the other hand, is a type of machine learning that uses artificial neural networks to learn complex patterns and relationships from large datasets.
+
+================================================================================
+QUESTION: Explain overfitting with a simple example.
+
+BASE:
+Explain overfitting with a simple example.,,,,,,,,,,,,,,,,aving
+,,,,,,,,,,,,,,,,avingassistant
+Explain overfitting with a simple example.,,,,,,,,,,,,,,,,aving
+... (repeats)
+
+V1:
+In overfitting, the model learns the training data too well, so it overfits the training set and won't generalize well to new data.
+
+V2:
+In the example above, the dog's weight is not adjusted to the dog's height, so the dog's weight is not adjusted to the dog's height. This is called overfitting.
+
+================================================================================
+QUESTION: How can I become better at solving problems?
+
+BASE:
+How can I become better at solving problems?
+osteringuser
+How can I become better at solving problems?
+osteringuser
+... (repeats)
+
+V1:
+One way is to practice active listening and ask clarifying questions to ensure you understand the problem.
+
+V2:
+One way is to practice problem-solving exercises, such as brainstorming, elimination, and elimination of doubt. This helps you develop your problem-solving skills and improve your ability to think critically.
+
+================================================================================
+QUESTION: What makes a good leader?
+
+BASE:
+What is the difference between a leader and a manager?
+a leader is someone who leads, a manager is someone who manages
+What is the difference between a leader and a manager?
+a leader is someone who leads, a manager is someone who manages
+... (repeats)
+
+V1:
+A good leader is someone who inspires, guides, and inspires others to achieve their goals. They listen to their team and make sure everyone is on the same page.
+
+V2:
+A good leader is someone who inspires, guides, and inspires others to achieve their goals. They listen to their team and make sure everyone is on the same page.
+
+================================================================================
+OBSERVATIONS
+
+- Base model: never stops. It repeats the prompt or a fragment until the generation limit, because it has not learned where a reply ends.
+- Both fine-tunes: answer the question and end cleanly.
+- Errors remain (135M parameters): V1 explains a transformer as an electrical device. V2 refers to an example that does not exist when explaining overfitting. Some repetition appears in both ("inspires, guides, and inspires"; V2's "elimination, and elimination of doubt").
+- V1 vs V2: each is better on one prompt (V2 on transformers, V1 on overfitting), and the leader answer is identical. This matches the test losses, which differ by under 0.01.
+- Limits: 9 prompts, greedy decoding, one seed. These are illustrations, not evidence that either version is better.
