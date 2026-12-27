@@ -7,6 +7,8 @@ Fine-tuning the base SmolLM2-135M model on SmolTalk everyday conversations with 
 
 ## Results
 
+![Loss curve](loss_curve.png)
+
 Test split: 450 user-assistant pairs, never used for training or checkpoint selection. All models below are scored with the same test code, on the assistant's reply only.
 
 | Model | Trained on | Trainable params | Test loss | Perplexity | Token accuracy |
@@ -20,6 +22,17 @@ Test split: 450 user-assistant pairs, never used for training or checkpoint sele
 **Reply-only loss changed almost nothing.** v1 and v2 differ by 0.005 to 0.009 in loss, which is inside single-seed noise. Training on the user's tokens did not hurt the model's replies, and masking them did not help.
 
 **Training embeddings helps a little.** It lowers reply loss by about 0.06 in both v1 and v2 (perplexity about 4.1 to 3.9), and token accuracy moves by at most 0.5 points. The cost is about 5.7x more trainable parameters.
+
+### Longer training
+
+One extra run: v2 + embed_tokens for 3000 steps (about 1.5 epochs), everything else unchanged.
+
+| Model | Steps | Test loss | Perplexity | Token accuracy |
+|---|---|---|---|---|
+| v2 + embed_tokens | 1000 | 1.351 | 3.86 | 67.3% |
+| v2 + embed_tokens | 3000 | 1.321 | 3.75 | 68.1% |
+
+Longer training helps a little: test loss drops by 0.03 and accuracy rises by 0.8 points. Validation loss improved more (from 1.304 at step 1000 to about 1.25 by step 2500) than test loss did, so the validation split is slightly optimistic (see Limitations).
 
 ### Original v1 numbers (loss over all tokens)
 
@@ -94,7 +107,8 @@ For a local setup, run `pip install -r requirements.txt` and use a PyTorch build
 
 - The SmolLM2-Instruct chat template has no generation markers, so `assistant_only_loss` in TRL does not work with it. v2 gets the same effect through the prompt/completion format.
 - Each setup was run once with seed 42. The v1 and v2 gap (under 0.01) is noise. The embedding gap (about 0.06) shows up in both pairs, but they share the seed and data order, so they are not independent confirmations.
-- 1000 steps is about half an epoch, and validation loss was still falling at the end. Longer training is untested.
+- The main runs use 1000 steps (about half an epoch), and validation loss was still falling at the end. One 3000-step run lowered test loss by 0.03. Anything longer, and 3000 steps without embeddings, is untested.
+- The validation split is by pair, not by conversation, so pairs from the same conversation can sit in both train and validation. Validation loss is therefore slightly optimistic. The test split is separate and unaffected.
 - The v1 LoRA-only run was retrained after the original adapter was lost. Its all-token test loss matched the original (1.015).
 - The generation comparison uses 9 prompts and is not a benchmark. The models follow the chat format but can be wrong: v1 described electrical transformers when asked about transformers in deep learning, and v2 referred to an example that did not exist when explaining overfitting.
 - Loss and token accuracy measure how closely the model matches the dataset's reply, not how helpful it is.
